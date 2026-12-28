@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A surprise for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#fde8ef,#f4b3cd) fixed;color:#8a0f4d;font:500 1.3rem/1.5 Caveat,cursive;text-align:center;overflow-x:hidden}
+section{display:none;min-height:100vh;max-width:430px;margin:auto;padding:28px 20px;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative}
+section.on{display:flex;animation:in .8s}
+@keyframes in{from{opacity:0;transform:translateY(30px)}}
+h1,h2{margin:0;line-height:1.15;text-shadow:0 2px 0 #fff,0 5px 10px #8a0f4d33}h1{font-size:3rem}
+img{max-width:100%;height:auto}
+.big{width:min(85%,320px)}.float{animation:f 3s ease-in-out infinite alternate}
+@keyframes f{to{transform:translateY(-14px)}}
+button{font:700 1.3rem Caveat,cursive;border:0;border-radius:40px;padding:8px 34px;background:#c2185b;color:#fff;cursor:pointer;box-shadow:0 6px 14px #8a0f4d44}
+.plain{background:none;box-shadow:none;padding:0;color:inherit}
+.pin{display:flex;gap:10px}.pin b{width:44px;height:50px;border-radius:8px;background:#c2185b;color:#fff;font-size:1.8rem;line-height:50px}
+.keys{display:grid;grid-template-columns:repeat(3,58px);gap:10px}.keys button{width:58px;height:58px;padding:0;border-radius:50%;background:#fff;color:#c2185b}
+.keys button:nth-child(10){grid-column:2}
+.cloud{position:fixed;bottom:-30px;width:min(70vw,330px);pointer-events:none;z-index:0}
+.keys,.pin{position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid button{height:200px}.grid img{height:190px;animation:f 2.5s ease-in-out infinite alternate}
+.msgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.msgs span{background:#fff;border-radius:16px;padding:6px 10px;opacity:0;animation:in .8s forwards}
+.trees{display:flex;justify-content:space-between;width:100%}.trees img{width:90px}
+.paper{background:#fff8ee;border-radius:12px;padding:20px;text-align:left;white-space:pre-line;width:100%;min-height:340px;box-shadow:0 10px 30px #8a0f4d33}
+.corner{width:110px;align-self:flex-end}
+.photo{background:#fff;padding:10px;border-radius:16px}
+i{position:fixed;top:-20px;width:8px;height:13px;animation:fall 3s linear forwards;pointer-events:none;z-index:5}
+@keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
+</style>
+</head>
+<body>
+<section class="on">
+<img class="big float" style="width:190px" src="images/lock.png" alt="Heart lock">
+<h2>Enter passcode</h2>
+<div class="pin"><b></b><b></b><b></b><b></b></div>
+<div class="keys" id="keys"></div>
+<div id="hint">Something special is waiting for you</div>
+<img class="cloud" src="images/clouds.png" alt="" style="left:-60px;z-index:0">
+</section>
+<section><div>Someone crafted something magical for</div><h1 class="nm"></h1><img class="big" src="images/birthday-cat.png" alt=""><div id="timer"></div><button class="nx" id="begin">Begin</button></section>
+<section><h1>Happy Birthday,<br><span class="nm"></span></h1><img class="big float" src="images/couple1.png" alt=""><h2>Are you excited for what’s next?</h2><button class="nx">Yes</button><button id="no">No</button></section>
+<section><h2 id="bt">Pop all 4 balloons</h2><div class="grid" id="grid"></div><button class="nx" id="bn" hidden>Next</button></section>
+<section><h2 id="wish">Close your eyes and make a wish</h2><img class="big" id="cake" src="images/cake-lit.png" alt="Cake"><button id="blow">Blow the candle</button></section>
+<section><h2>Your rose bouquet</h2><div class="msgs" id="m1"></div><img class="big float" src="images/bouquet.png" alt="Roses"><div class="msgs" id="m2"></div><div class="trees"><img src="images/tree.png" alt=""><img src="images/tree.png" alt=""></div><button class="nx">Next</button></section>
+<section><h2>A message from my heart</h2><button class="plain float" id="env"><img id="envimg" src="images/envelope.png" alt="Open letter"></button><div>Tap to open</div></section>
+<section><h2>A message from my heart</h2><div class="paper" id="letter"></div><img class="corner" src="images/bunny.png" alt=""><button class="nx">One last thing</button></section>
+<section><h1>One last thing…</h1><button class="plain float nx" id="gift"><img class="big" src="images/gift.png" alt="Gift"></button><div>Tap the gift</div></section>
+<section><div class="photo"><img class="big" src="images/couple2.jpg" alt=""></div><h1>Lots of love for you</h1><h2>Once again, happy birthday <span class="nm"></span>!</h2><button id="again">Watch again</button></section>
+<audio id="music" src="music.mp3" loop></audio>
+<script>
+// ===== CHANGE THESE =====
+const NAME="Santosh";
+const PASSCODE="2580";
+const BIRTHDAY="";   // e.g. "2027-01-15T00:00:00" for a countdown; "" for none
+const LETTER=`Dear ${NAME},
+Happy Birthday to someone truly special!
+
+I am so grateful to have you in my life. You bring warmth to every day.
+
+May this year bring you happiness and beautiful memories.
+
+With love`;
+// ========================
+const $=id=>document.getElementById(id),S=[...document.querySelectorAll("section")];
+let cur=0,pin="",popped=0,typer;
+document.querySelectorAll(".nm").forEach(e=>e.textContent=NAME);
+function party(){for(let k=0;k<60;k++){const e=document.createElement("i");e.style.left=Math.random()*100+"vw";e.style.background=["#c2185b","#ffb020","#8e6cff","#22b39a"][k%4];e.style.animationDelay=Math.random()+"s";document.body.append(e);setTimeout(()=>e.remove(),4200)}}
+function go(i){S[cur].classList.remove("on");cur=i;S[i].classList.add("on");scrollTo(0,0);
+ if(i==2)party();
+ if(i==5){fill("m1",["Forever yours","You make my world beautiful"],0);fill("m2",["You are my sunshine","My favourite person"],2)}
+ if(i==7)type();if(i==9)party()}
+function fill(id,a,o){$(id).innerHTML="";a.forEach((t,k)=>{const s=document.createElement("span");s.textContent=t;s.style.animationDelay=(o+k)*.7+"s";$(id).append(s)})}
+function type(){clearInterval(typer);let n=0;typer=setInterval(()=>{$("letter").textContent=LETTER.slice(0,++n);if(n>=LETTER.length)clearInterval(typer)},35)}
+function dots(){document.querySelectorAll(".pin b").forEach((b,k)=>b.textContent=pin[k]||"")}
+[1,2,3,4,5,6,7,8,9,0].forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{if(pin.length>3)return;pin+=n;dots();if(pin.length<4)return;if(pin===PASSCODE){$("music").play().catch(()=>{});party();setTimeout(()=>go(1),700)}else{$("hint").textContent="Wrong passcode, try again";setTimeout(()=>{pin="";dots()},600)}};$("keys").append(b)});
+if(BIRTHDAY){const t=()=>{const d=Math.max(0,new Date(BIRTHDAY)-Date.now()),p=v=>String(Math.floor(v)).padStart(2,"0");$("timer").textContent=d?`${p(d/36e5)} : ${p(d/6e4%60)} : ${p(d/1e3%60)}`:"It’s time!";$("begin").hidden=d>0};t();setInterval(t,1000)}
+document.querySelectorAll(".nx").forEach(b=>b.onclick=()=>go(cur+1));
+let dodge=0;$("no").onclick=$("no").onpointerenter=()=>{dodge++;$("no").style.transform=`translate(${dodge%2?110:-110}px,${dodge%3*-20}px)`};
+const WORDS=["You are","so","very","special"];
+function balloons(){popped=0;$("grid").innerHTML="";$("bn").hidden=true;$("bt").textContent="Pop all 4 balloons";WORDS.forEach((w,k)=>{const b=document.createElement("button");b.className="plain";b.innerHTML=`<img src="images/balloon${k+1}.png" alt="Balloon">`;b.onclick=()=>{if(!b.firstElementChild)return;b.textContent=w;party();if(++popped==4){$("bt").textContent="You are so very special";$("bn").hidden=false}};$("grid").append(b)})}
+balloons();
+let out=false;
+$("blow").onclick=()=>{if(out)return go(5);out=true;$("cake").src="images/cake-off.png";$("wish").textContent="May your wish come true!";$("blow").textContent="Next";party()};
+let opening=false;
+$("env").onclick=()=>{if(opening)return;opening=true;$("envimg").src="images/envelope-open.png";setTimeout(()=>go(7),1500)};
+$("again").onclick=()=>{pin="";dots();balloons();out=opening=false;dodge=0;$("no").style.transform="";$("cake").src="images/cake-lit.png";$("blow").textContent="Blow the candle";$("wish").textContent="Close your eyes and make a wish";$("envimg").src="images/envelope.png";go(0)};
+</script>
+</body>
+</html>
